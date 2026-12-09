@@ -43,6 +43,15 @@
             return Start < other.End && other.Start < End;
         }
 
+        // Zauzima li ovaj termin dio vremena od start do end? Otkazani termin ne zauzima ništa.
+        public bool OverlapsWith(DateTime start, DateTime end)
+        {
+            if (Status == AppointmentStatus.Cancelled)
+                return false;
+
+            return Start < end && start < End;
+        }
+
         public void Cancel(DateTime now)
         {
             if (Status != AppointmentStatus.Confirmed)
