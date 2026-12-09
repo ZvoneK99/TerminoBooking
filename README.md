@@ -2,7 +2,7 @@
 
 An appointment booking system for small service businesses such as hair salons, physiotherapy and chiropractic studios, built with C# and .NET 10.
 
-> 🚧 **Work in progress.** The domain model, its business rules and the booking use cases are in place and covered by unit tests. The database, API and frontend are next.
+> 🚧 **Work in progress.** The domain model, its business rules and the booking use cases are in place and covered by unit tests, and data is stored in PostgreSQL through EF Core. The API and frontend are next.
 
 ## What it does
 
@@ -39,7 +39,8 @@ Businesses offer **services** (for example a 30-minute haircut), their **staff m
 - **Time is passed in, not read from the clock.** Entities receive the current time as a parameter, and the Application layer gets it from an `IClock` interface instead of calling `DateTime.Now`. Tests use a fake clock, so they behave the same no matter when they run.
 - **Values that can be derived are derived.** The appointment end time and its initial status are set by the appointment itself, not by the caller.
 - **One place decides availability.** `StaffSchedule` combines working hours, appointments and time blocks, and both booking and slot search use it, so they can never disagree.
-- **The Application layer does not know about the database.** It depends only on repository interfaces. Its tests use simple in-memory fakes, and the real database implementation will live in an Infrastructure project.
+- **The Application layer does not know about the database.** It depends only on repository interfaces. Its tests use simple in-memory fakes, and the real database implementation lives in the Infrastructure project.
+- **The database mapping stays out of the domain.** Entities have no EF Core attributes; table names, column types, keys and indexes are configured in separate `IEntityTypeConfiguration` classes. Working hours are stored as part of the staff member (an owned type), keyed by staff member and weekday, so the database also refuses two sets of hours for the same day.
 
 ### Known limitations
 
@@ -49,6 +50,8 @@ Businesses offer **services** (for example a 30-minute haircut), their **staff m
 ## Tech stack
 
 - C# / .NET 10
+- PostgreSQL 18, running in Docker for local development
+- Entity Framework Core 10 with Npgsql, code-first migrations
 - xUnit for unit tests
 
 ## Project structure
@@ -57,6 +60,7 @@ Businesses offer **services** (for example a 30-minute haircut), their **staff m
 src/
   TerminoBooking.Domain/        Entities, value objects and business rules
   TerminoBooking.Application/   Use cases and the interfaces they need (repositories, clock)
+  TerminoBooking.Infrastructure/ EF Core DbContext, mappings, migrations and repositories
 tests/
   TerminoBooking.UnitTests/     Unit tests for the domain and the use cases
 ```
@@ -69,6 +73,23 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet test
 ```
 
+## Running the database locally
+
+Requires [Docker](https://www.docker.com/). Start PostgreSQL in a container (the password is for local development only):
+
+```bash
+docker run --name terminobooking-db -e POSTGRES_PASSWORD=termino_dev -e POSTGRES_DB=terminobooking -p 5432:5432 -v terminobooking-pgdata:/var/lib/postgresql -d postgres:18
+```
+
+Then create the tables by applying the migrations:
+
+```bash
+dotnet tool restore
+dotnet ef database update --project src/TerminoBooking.Infrastructure
+```
+
+To use a different database, set the `TERMINOBOOKING_CONNECTION_STRING` environment variable before running `dotnet ef`.
+
 ## Roadmap
 
 - [x] Domain model: services, working hours, staff members, clients, appointments
@@ -76,7 +97,7 @@ dotnet test
 - [x] Cancellation rules (up to 24 hours before the appointment)
 - [x] Time blocks for breaks and holidays
 - [x] Application layer: booking, cancelling and finding free slots
-- [ ] PostgreSQL with EF Core, running in Docker
+- [x] PostgreSQL with EF Core, running in Docker
 - [ ] REST API with JWT authentication and roles
 - [ ] Multiple businesses with isolated data (multi-tenancy)
 - [ ] Safe handling of simultaneous bookings for the same slot
