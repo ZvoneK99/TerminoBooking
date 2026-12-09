@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using TerminoBooking.Domain;
+﻿using TerminoBooking.Domain;
 
 namespace TerminoBooking.UnitTests
 {
@@ -40,6 +39,24 @@ namespace TerminoBooking.UnitTests
             // Act & Assert
             Assert.Throws<ArgumentException>(() => new Appointment(clientId, staffMemberId, service, start, Now));
 
+        }
+
+        [Fact]
+        public void Constructor_WithEmptyClient_Throws()
+        {
+            var service = new Service("Šišanje", TimeSpan.FromMinutes(30), 15m);
+
+            Assert.Throws<ArgumentException>(() =>
+                new Appointment(Guid.Empty, Guid.NewGuid(), service, Now.AddHours(1), Now));
+        }
+
+        [Fact]
+        public void Constructor_WithEmptyStaffMember_Throws()
+        {
+            var service = new Service("Šišanje", TimeSpan.FromMinutes(30), 15m);
+
+            Assert.Throws<ArgumentException>(() =>
+                new Appointment(Guid.NewGuid(), Guid.Empty, service, Now.AddHours(1), Now));
         }
 
         private static Appointment CreateAppointment(int hour, int minute, int durationMinutes)
@@ -139,6 +156,80 @@ namespace TerminoBooking.UnitTests
             Assert.False(result);
         }
 
+        [Fact]
+        public void Complete_AfterStart_MarksAsCompleted()
+        {
+            // Arrange
+            var appointment = CreateAppointmentOnJune2At10();
+
+            // Act
+            appointment.Complete(new DateTime(2030, 6, 2, 10, 30, 0));
+
+            // Assert
+            Assert.Equal(AppointmentStatus.Completed, appointment.Status);
+        }
+
+        [Fact]
+        public void MarkAsNoShow_AfterStart_MarksAsNoShow()
+        {
+            // Arrange
+            var appointment = CreateAppointmentOnJune2At10();
+
+            // Act
+            appointment.MarkAsNoShow(new DateTime(2030, 6, 2, 10, 15, 0));
+
+            // Assert
+            Assert.Equal(AppointmentStatus.NoShow, appointment.Status);
+        }
+
+        [Fact]
+        public void Complete_BeforeStart_Throws()
+        {
+            var appointment = CreateAppointmentOnJune2At10();
+
+            Assert.Throws<InvalidOperationException>(() => appointment.Complete(new DateTime(2030, 6, 2, 9, 59, 0)));
+        }
+
+        [Fact]
+        public void MarkAsNoShow_BeforeStart_Throws()
+        {
+            var appointment = CreateAppointmentOnJune2At10();
+
+            Assert.Throws<InvalidOperationException>(() => appointment.MarkAsNoShow(new DateTime(2030, 6, 2, 9, 59, 0)));
+        }
+
+        [Fact]
+        public void Complete_CancelledAppointment_Throws()
+        {
+            // Arrange
+            var appointment = CreateAppointmentOnJune2At10();
+            appointment.Cancel(new DateTime(2030, 6, 1, 9, 0, 0));
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => appointment.Complete(new DateTime(2030, 6, 2, 11, 0, 0)));
+        }
+
+        [Fact]
+        public void MarkAsNoShow_CompletedAppointment_Throws()
+        {
+            // Arrange
+            var appointment = CreateAppointmentOnJune2At10();
+            appointment.Complete(new DateTime(2030, 6, 2, 10, 30, 0));
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => appointment.MarkAsNoShow(new DateTime(2030, 6, 2, 11, 0, 0)));
+        }
+
+        [Fact]
+        public void Cancel_CompletedAppointment_Throws()
+        {
+            // Arrange
+            var appointment = CreateAppointmentOnJune2At10();
+            appointment.Complete(new DateTime(2030, 6, 2, 10, 30, 0));
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => appointment.Cancel(new DateTime(2030, 6, 1, 9, 0, 0)));
+        }
 
         private static Appointment CreateAppointmentOnJune2At10()
         {

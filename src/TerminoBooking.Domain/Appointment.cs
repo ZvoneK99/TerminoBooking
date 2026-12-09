@@ -12,6 +12,14 @@
 
         public Appointment(Guid clientId, Guid staffMemberId, Service service, DateTime start, DateTime now)
         {
+            ArgumentNullException.ThrowIfNull(service);
+
+            if (clientId == Guid.Empty)
+                throw new ArgumentException("Klijent je obavezan.", nameof(clientId));
+
+            if (staffMemberId == Guid.Empty)
+                throw new ArgumentException("Zaposlenik je obavezan.", nameof(staffMemberId));
+
             if (start < now)
             {
                 throw new ArgumentException("Početak termina ne može biti u prošlosti!", nameof(start));
@@ -48,5 +56,26 @@
             Status = AppointmentStatus.Cancelled;
         }
 
+        public void Complete(DateTime now)
+        {
+            EnsureConfirmedAndStarted(now);
+            Status = AppointmentStatus.Completed;
+        }
+
+        public void MarkAsNoShow(DateTime now)
+        {
+            EnsureConfirmedAndStarted(now);
+            Status = AppointmentStatus.NoShow;
+        }
+
+        // Odrađen ili propušten može biti samo potvrđen termin koji je već počeo.
+        private void EnsureConfirmedAndStarted(DateTime now)
+        {
+            if (Status != AppointmentStatus.Confirmed)
+                throw new InvalidOperationException("Ova promjena je moguća samo za potvrđen termin.");
+
+            if (now < Start)
+                throw new InvalidOperationException("Termin još nije počeo.");
+        }
     }
 }
