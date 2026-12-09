@@ -55,5 +55,70 @@ namespace TerminoBooking.UnitTests
             // Act & Assert
             Assert.Throws<InvalidOperationException>(() => staffMember.AddWorkingHours(mondayAfternoon));
         }
+
+        [Fact]
+        public void IsWorkingAt_WithinWorkingHours_ReturnsTrue()
+        {
+            // Arrange
+            var staffMember = CreateStaffMemberWorkingMondayAndWednesday();
+            var wednesday = new DateTime(2030, 12, 4, 13, 0, 0);
+
+            // Act
+            var result = staffMember.IsWorkingAt(wednesday, wednesday.AddMinutes(30));
+
+            // Assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        public void IsWorkingAt_OnDayOff_ReturnsFalse()
+        {
+            // Arrange
+            var staffMember = CreateStaffMemberWorkingMondayAndWednesday();
+            var tuesday = new DateTime(2030, 12, 3, 10, 0, 0);
+
+            // Act
+            var result = staffMember.IsWorkingAt(tuesday, tuesday.AddMinutes(30));
+
+            // Assert
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void IsWorkingAt_OutsideHoursOfThatDay_ReturnsFalse()
+        {
+            // Arrange
+            var staffMember = CreateStaffMemberWorkingMondayAndWednesday();
+            var wednesdayMorning = new DateTime(2030, 12, 4, 9, 0, 0);   // srijedom radi tek od 12:00
+
+            // Act
+            var result = staffMember.IsWorkingAt(wednesdayMorning, wednesdayMorning.AddMinutes(30));
+
+            // Assert
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void IsWorkingAt_WithoutAnyWorkingHours_ReturnsFalse()
+        {
+            // Arrange
+            var staffMember = new StaffMember("Ivan Horvat");
+            var monday = new DateTime(2030, 12, 2, 10, 0, 0);
+
+            // Act
+            var result = staffMember.IsWorkingAt(monday, monday.AddMinutes(30));
+
+            // Assert
+            Assert.False(result);
+        }
+
+        // Ponedjeljak 8–16, srijeda 12–20. 2. prosinca 2030. je ponedjeljak.
+        private static StaffMember CreateStaffMemberWorkingMondayAndWednesday()
+        {
+            var staffMember = new StaffMember("Ivan Horvat");
+            staffMember.AddWorkingHours(new WorkingHours(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(16, 0)));
+            staffMember.AddWorkingHours(new WorkingHours(DayOfWeek.Wednesday, new TimeOnly(12, 0), new TimeOnly(20, 0)));
+            return staffMember;
+        }
     }
 }

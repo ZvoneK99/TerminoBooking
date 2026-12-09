@@ -25,5 +25,10 @@ namespace TerminoBooking.Domain
 
             _workingHours.Add(workingHours);
         }
+
+        public bool IsWorkingAt(DateTime start, DateTime end)
+        {
+            return _workingHours.Any(wh => wh.Covers(start, end));
+        }
     }
 }
