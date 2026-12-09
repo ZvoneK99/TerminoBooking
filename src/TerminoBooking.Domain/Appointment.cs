@@ -10,6 +10,10 @@
         public DateTime End { get; private set; }
         public AppointmentStatus Status { get; private set; }
 
+        // Samo za EF Core: kad čita termin iz baze, vrijednosti postavlja sam,
+        // bez provjera iz javnog konstruktora (npr. "početak ne može biti u prošlosti").
+        private Appointment() { }
+
         public Appointment(Guid clientId, Guid staffMemberId, Service service, DateTime start, DateTime now)
         {
             ArgumentNullException.ThrowIfNull(service);

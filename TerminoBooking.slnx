@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/TerminoBooking.Application/TerminoBooking.Application.csproj" />
     <Project Path="src/TerminoBooking.Domain/TerminoBooking.Domain.csproj" />
+    <Project Path="src/TerminoBooking.Infrastructure/TerminoBooking.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TerminoBooking.UnitTests/TerminoBooking.UnitTests.csproj" />
