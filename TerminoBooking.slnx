@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/TerminoBooking.Application/TerminoBooking.Application.csproj" />
     <Project Path="src/TerminoBooking.Domain/TerminoBooking.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">

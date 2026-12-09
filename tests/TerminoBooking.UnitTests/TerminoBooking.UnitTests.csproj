@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\TerminoBooking.Domain\TerminoBooking.Domain.csproj" />
+    <ProjectReference Include="..\..\src\TerminoBooking.Application\TerminoBooking.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
